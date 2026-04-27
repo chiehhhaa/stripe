@@ -4,7 +4,7 @@ import stripe
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 load_dotenv()
 
@@ -46,3 +46,14 @@ async def webhook(request: Request):
         print(f"Payment succeeded: {intent['id']}, amount: {intent['amount']}")
 
     return JSONResponse({"status": "ok"})
+
+
+@app.get("/success")
+async def success(payment_intent: str = None):
+    intent = stripe.PaymentIntent.retrieve(payment_intent)
+    return HTMLResponse(f"""
+    <h2>付款成功</h2>
+    <p>Payment Intent ID：{intent.id}</p>
+    <p>金額：{intent.amount / 100} {intent.currency.upper()}</p>
+    <p>狀態：{intent.status}</p>
+    """)
