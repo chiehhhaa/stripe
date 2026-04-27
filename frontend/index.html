@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Stripe MVP</title>
+    <script src="https://js.stripe.com/v3/"></script>
+  </head>
+  <body>
+    <h2>Pay $10.00</h2>
+    <form id="payment-form">
+      <div id="payment-element"></div>
+      <button type="submit">Pay</button>
+      <div id="message"></div>
+    </form>
+
+    <script>
+      const stripe = Stripe(
+        "pk_test_51TQacnIgrlmSxAdc9rk1XTkZ1krhT8eEBSJr5G6i8CYj7VNWQX1t5CoTohDRyjRrYEtRqNUo7yytZ9SkbVi3pyPD00xRzhbK22",
+      );
+
+      async function init() {
+        const res = await fetch("http://localhost:8000/create-payment-intent", {
+          method: "POST",
+        });
+        const { clientSecret } = await res.json();
+
+        const elements = stripe.elements({ clientSecret });
+        const paymentElement = elements.create("payment");
+        paymentElement.mount("#payment-element");
+
+        document
+          .getElementById("payment-form")
+          .addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const { error } = await stripe.confirmPayment({
+              elements,
+              confirmParams: { return_url: "http://localhost:8000/success" },
+            });
+            if (error)
+              document.getElementById("message").textContent = error.message;
+          });
+      }
+
+      init();
+    </script>
+  </body>
+</html>
